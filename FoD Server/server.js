@@ -2,7 +2,7 @@ const { WebSocketServer } = require('ws');
 const port = process.env.PORT || 9080;
 const wss = new WebSocketServer({ port });
 
-let servers = {}; // { ws_id: { name, players, max_players, ws } }
+let servers = {}; // { ws_id: { name, players, max_players, map_index, ws } }
 let clients = {}; // { ws_id: ws }
 let idCounter = 1;
 
@@ -19,6 +19,7 @@ wss.on('connection', (ws) => {
                     name: data.name || "Сервер", 
                     players: data.players || 1,
                     max_players: data.max_players || 4,
+                    map_index: Number.isInteger(data.map_index) ? data.map_index : 0,
                     ws: ws 
                 };
             } 
@@ -32,7 +33,8 @@ wss.on('connection', (ws) => {
                     id: id, 
                     name: servers[id].name,
                     players: servers[id].players || 1,
-                    max_players: servers[id].max_players || 4
+                    max_players: servers[id].max_players || 4,
+                    map_index: servers[id].map_index ?? 0
                 }));
                 ws.send(JSON.stringify({ type: 'server_list', servers: list }));
             } 
