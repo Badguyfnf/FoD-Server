@@ -15,10 +15,13 @@ wss.on('connection', (ws) => {
             const data = JSON.parse(message);
             
             if (data.type === 'register') {
+                const rawMax = Number(data.max_players);
+                const clampedMax = Number.isFinite(rawMax) ? Math.min(4, Math.max(2, Math.round(rawMax))) : 4;
+
                 servers[wsId] = { 
                     name: data.name || "Сервер", 
                     players: data.players || 1,
-                    max_players: data.max_players || 4,
+                    max_players: clampedMax,
                     map_index: Number.isInteger(data.map_index) ? data.map_index : 0,
                     ws: ws 
                 };
